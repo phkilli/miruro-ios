@@ -1,0 +1,40 @@
+name: Build Miruro Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'android/**'
+      - '.github/workflows/build-android.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout files
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Build Android APK
+        working-directory: android
+        run: gradle assembleDebug
+
+      - name: Rename APK
+        run: cp android/build/outputs/apk/debug/*.apk Miruro.apk
+
+      - name: Upload Miruro.apk
+        uses: actions/upload-artifact@v4
+        with:
+          name: Miruro-Android-APK
+          path: Miruro.apk
